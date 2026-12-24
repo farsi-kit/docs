@@ -1,8 +1,8 @@
-![Farsi Kit](./public/brand/cover.jpg)
+[![Farsi Kit](./public/brand/cover.jpg)](https://farsi-kit-docs.vercel.app/)
 
 # Farsi Kit documentation
 
-<p dir="rtl">برای اجرای اولین مثال، <a href="./content/setup.mdx">راهنمای راه‌اندازی</a> را بخوانید. برای استفاده در ابزارهای برنامه‌نویسی، <a href="./content/agents.mdx">راهنمای مدل‌های هوش مصنوعی</a> را ببینید.</p>
+<p dir="rtl"><a href="https://farsi-kit-docs.vercel.app/"><strong>مستندات فارسی</strong></a> · <a href="https://farsi-kit-docs.vercel.app/setup">راهنمای راه‌اندازی</a> · <a href="https://farsi-kit-docs.vercel.app/agents">راهنمای مدل‌های هوش مصنوعی</a></p>
 
 Persian, right-to-left documentation for the [JavaScript package](https://github.com/farsi-kit/javascript), built with Fumapress, MDX and React. The site starts in light mode and remembers the reader’s theme selection.
 
@@ -38,7 +38,17 @@ Rebuild the library after changing its source. Until an npm release is available
 
 ## Vercel
 
-Import the docs repository with Node.js 24. On a clean checkout, `scripts/vercel-install.sh`
+The [production site](https://farsi-kit-docs.vercel.app/) uses Vercel Drop. To update the
+existing project, build locally with the sibling package and upload only `dist/public`
+from the project dashboard. Pushing this repository alone does not deploy the site.
+
+```sh
+pnpm check
+SITE_URL=https://farsi-kit-docs.vercel.app pnpm build
+```
+
+For a Git-based deployment, import the docs repository with Node.js 24.
+On a clean checkout, `scripts/vercel-install.sh`
 builds the pinned JavaScript revision beside the docs. Update that revision when adopting
 a new library build. For local development, use the existing sibling checkout as described above.
 
