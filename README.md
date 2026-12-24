@@ -36,4 +36,12 @@ Rebuild the library after changing its source. Until an npm release is available
 - Run `pnpm build` for the production build and `pnpm start` for a local preview.
   Set `SITE_URL` to the canonical production origin before deployment to enable the sitemap.
 
-This site is private to the package manager. Building it never publishes the library.
+## Vercel
+
+Import the docs repository with Node.js 24. On a clean checkout, `scripts/vercel-install.sh`
+builds the pinned JavaScript revision beside the docs. Update that revision when adopting
+a new library build. For local development, use the existing sibling checkout as described above.
+
+Vercel serves the static files from `dist/public`. The build unsets `VERCEL` to skip Waku’s
+serverless adapter. The canonical origin comes from `SITE_URL` or `VERCEL_PROJECT_PRODUCTION_URL`.
+Building the site never publishes the library.

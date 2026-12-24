@@ -4,8 +4,13 @@ import { metaSchema, pageSchema } from 'fumapress/schema';
 import { Sponsor } from './src/Sponsor';
 import { translations } from './src/translations';
 
-const coverUrl = process.env.SITE_URL
-  ? new URL('/brand/cover.jpg', process.env.SITE_URL).href
+const siteUrl =
+  process.env.SITE_URL ||
+  (process.env.VERCEL_PROJECT_PRODUCTION_URL
+    ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+    : undefined);
+const coverUrl = siteUrl
+  ? new URL('/brand/cover.jpg', siteUrl).href
   : 'https://raw.githubusercontent.com/farsi-kit/docs/main/public/brand/cover.jpg';
 
 const docs = defineDocs({
@@ -15,7 +20,7 @@ const docs = defineDocs({
 });
 
 export default createPress(docs.toFumadocsSource()).config({
-  site: { name: 'Farsi Kit', baseUrl: process.env.SITE_URL },
+  site: { name: 'Farsi Kit', baseUrl: siteUrl },
   preset: recommendedPreset({
     llms: {
       async getLLMText(page) {
@@ -37,7 +42,7 @@ export default createPress(docs.toFumadocsSource()).config({
     },
     ogImage: false,
     image: false,
-    sitemap: process.env.SITE_URL ? {} : false,
+    sitemap: siteUrl ? {} : false,
     rss: false,
   }),
   ui: {

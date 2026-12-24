@@ -7,3 +7,4 @@ coverage/
 .source/
 src/pages.gen.ts
 .waku/
+.vercel/
