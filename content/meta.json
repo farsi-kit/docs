@@ -1,0 +1,16 @@
+{
+  "title": "Farsi Kit",
+  "description": "ابزارهای فارسی برای JavaScript و TypeScript. برای انتخاب تابع، نوع ورودی، مقدار برگشتی و رفتار خطا را بررسی کنید. [متن کامل راهنما](/llms-full.txt)",
+  "pages": [
+    "index",
+    "setup",
+    "errors",
+    "agents",
+    "---مرجع توابع---",
+    "digits",
+    "numbers",
+    "text",
+    "phone",
+    "banking"
+  ]
+}

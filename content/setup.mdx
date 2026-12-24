@@ -1,0 +1,74 @@
+---
+title: راه‌اندازی و ایمپورت
+description: نسخهٔ محلی را امتحان کنید و مسیر مناسب برای ایمپورت را انتخاب کنید.
+---
+
+## نصب محلی
+
+این نسخه هنوز در npm منتشر نشده. در پوشهٔ `javascript` با Node.js 24 و pnpm دستورهای زیر را اجرا کنید.
+
+```sh
+pnpm install --frozen-lockfile
+pnpm build
+pnpm pack
+```
+
+اگر پروژهٔ آزمایشی و پوشهٔ `javascript` کنار هم هستند، در پروژهٔ آزمایشی فایل ساخته‌شده را نصب کنید.
+
+```sh
+pnpm add ../javascript/farsi-kit-0.1.0.tgz
+```
+
+## ایمپورت عمومی
+
+برای بیشتر برنامه‌ها ایمپورت نام‌دار از ریشه کافی است. خروجی پکیج ESM است و فایل‌های تعریف تایپ همراه آن نصب می‌شوند.
+
+```ts
+import { digitsEnToFa, toPersianChars } from 'farsi-kit';
+
+digitsEnToFa(toPersianChars('كالا 12')); // 'کالا ۱۲'
+```
+
+## ایمپورت از یک بخش
+
+اگر فقط با یک بخش کار می‌کنید، مسیر عمومی آن را انتخاب کنید. از مسیرهای داخلی مثل `src` و `dist` استفاده نکنید.
+
+```ts
+import { digitsEnToFa } from 'farsi-kit/digits';
+import { type NumberToWordsOptions, numberToWords } from 'farsi-kit/numbers';
+
+const options: NumberToWordsOptions = { ordinal: true };
+const result = numberToWords(3, options);
+if (typeof result === 'string') console.log(result); // 'سوم'
+```
+
+## تایپ‌ها
+
+این چهار تایپ از ریشه و از مسیر عمومی بخش خودشان در دسترس‌اند. با `import type` چیزی به جاوااسکریپت زمان اجرا اضافه نمی‌شود.
+
+```ts
+import type { DigitsConverter } from 'farsi-kit/digits';
+import type { NumberToWordsOptions } from 'farsi-kit/numbers';
+import type { OperatorModel } from 'farsi-kit/phone';
+import type { CardBank } from 'farsi-kit/banking';
+```
+
+## حذف کد استفاده‌نشده
+
+برای استفاده از یک تابع، نام آن را هنگام ایمپورت مشخص کنید. در هر دو روش زیر Vite می‌تواند بقیهٔ توابع را از خروجی حذف کند. کنار ایمپورت به کامنت خاصی نیاز ندارید.
+
+```ts
+import { digitsEnToFa } from 'farsi-kit';
+
+digitsEnToFa('12'); // '۱۲'
+```
+
+همین تابع را می‌توانید از مسیر اختصاصی ارقام هم بگیرید.
+
+```ts
+import { digitsEnToFa } from 'farsi-kit/digits';
+```
+
+اگر تمام خروجی‌ها را داخل یک شیء نگه دارید و با نامی که در زمان اجرا مشخص می‌شود به آن دسترسی بگیرید، ممکن است همهٔ توابع در باندل بمانند.
+
+در خود کتابخانه، `pnpm test:bundle` یک مصرف‌کنندهٔ کوچک می‌سازد و برای هر تابع، خروجی ایمپورت از ریشه را با خروجی ایمپورت از بخش خودش مقایسه می‌کند. اندازهٔ نهایی برنامهٔ شما به تنظیمات بیلد و نحوهٔ استفاده از خروجی‌ها بستگی دارد.

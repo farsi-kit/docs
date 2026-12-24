@@ -1,0 +1,66 @@
+---
+title: ورودی نامعتبر
+description: در محیط آزمایش، بالای ورودی هر تابع نوشته‌ایم چه مقدارهایی باعث پرتاب خطا می‌شوند و تابع در چه حالت‌هایی نتیجه‌ای مثل false یا null برمی‌گرداند.
+---
+
+## چه ورودی‌هایی اجرای کد را متوقف می‌کنند؟
+
+اگر تابع خطا پرتاب کند و آن را نگیرید، اجرای این بخش متوقف می‌شود و ممکن است برنامه کرش کند. برای نمونه، در [آزمایش موبایل](/phone) تابع `phoneNumberNormalizer` را انتخاب کنید و یک رقم از انتهای شماره پاک کنید. همین شماره برای `isPhoneNumberValid` فقط نتیجهٔ `false` دارد.
+
+جدول زیر رفتار واقعی تابع‌ها را با چهار ورودی جاوااسکریپت نشان می‌دهد. `{}` یعنی شیء خالی و `[]` یعنی آرایهٔ خالی. هر جا «پرتاب» نوشته‌ایم، تابع در آن حالت مقداری برنمی‌گرداند.
+
+| تابع | با `null` یا `undefined` | با `{}` یا `[]` |
+| --- | --- | --- |
+| `digitsEnToFa`، `digitsFaToEn`، `digitsArToFa` | پرتاب `TypeError` | پرتاب `TypeError` |
+| `autoConvertDigitsToEN` | خود ورودی | پرتاب `TypeError` |
+| `toPersianChars`، `normalizeText` | رشتهٔ خالی `''` | پرتاب `TypeError` |
+| `addCommas` | `''` | `''` |
+| `numberToWords` | برگشت شیء `TypeError` | برگشت شیء `TypeError` |
+| `getPhoneNumberPrefix` | `''` | `''` |
+| `isPhoneNumberValid` | `false` | `false` |
+| `phoneNumberDetail` | `null` | `null` |
+| `phoneNumberNormalizer` | پرتاب `Error` | پرتاب `Error` |
+| `cardDigits`، `resolveCardBank` | پرتاب `TypeError` | پرتاب `TypeError` |
+| `bankTitle` | پرتاب `TypeError` | `undefined` |
+| `verifyCardNumber` | `undefined` | `false` |
+
+## چرا محتویات آرایه مهم است؟
+
+در توابع موبایل، آرایهٔ خالی و آرایه‌ای که یک شماره داخلش دارد رفتار متفاوتی دارند. مثلاً `isPhoneNumberValid([])` مقدار `false` می‌دهد، ولی `isPhoneNumberValid(['09120000000'])` خطای `TypeError` پرتاب می‌کند.
+
+علتش این است که تابع برای بررسی قالب، ورودی را به رشته تبدیل می‌کند. آرایهٔ تک‌عضوی در این مرحله شبیه یک شمارهٔ معتبر است. بعد تابع برای استخراج پیش‌شماره، متد `replace` را روی خود آرایه صدا می‌زند. آرایه این متد را ندارد. همین اتفاق برای عدد `9120000000` هم می‌افتد. برای هر چهار تابع موبایل، شماره را به‌صورت رشته بدهید.
+
+## چه زمانی از try/catch استفاده کنم؟
+
+برای شمارهٔ ناقصی مثل `'09'`، تابع `phoneNumberNormalizer` خطا پرتاب می‌کند و اجرای کد وارد `catch` می‌شود. در این بخش خودتان تعیین می‌کنید برنامه چه کاری انجام دهد. در مثال زیر پیام فارسی را تابع `formatMobile` برای نمایش در فرم برمی‌گرداند.
+
+```ts
+import { phoneNumberNormalizer } from 'farsi-kit/phone';
+
+function formatMobile(input: string) {
+  try {
+    return phoneNumberNormalizer(input, '+98');
+  } catch {
+    // اینجا خطا را متناسب با نیاز برنامه مدیریت کنید.
+    return 'شماره را بررسی کنید';
+  }
+}
+
+formatMobile('09'); // 'شماره را بررسی کنید'
+formatMobile('09120000000'); // '+989120000000'
+```
+
+اگر فقط می‌خواهید معتبر بودن شماره را بررسی کنید، `isPhoneNumberValid('09')` مقدار `false` می‌دهد.
+
+## چه زمانی باید نتیجه را بررسی کنم؟
+
+تابع `numberToWords` برای عدد اعشاری یک شیء `TypeError` برمی‌گرداند. در این حالت `catch` اجرا نمی‌شود. نتیجه را پیش از نمایش بررسی کنید.
+
+```ts
+import { numberToWords } from 'farsi-kit';
+
+const result = numberToWords('1.5');
+const message = result instanceof TypeError ? 'عدد صحیح وارد کنید' : result;
+```
+
+رشتهٔ خالی در همین تابع خروجی `'صفر'` دارد. اگر فیلد مبلغ الزامی است، خالی بودن آن را پیش از تبدیل بررسی کنید.

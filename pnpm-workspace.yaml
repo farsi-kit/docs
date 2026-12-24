@@ -1,0 +1,4 @@
+allowBuilds:
+  lefthook: false
+minimumReleaseAgeExclude:
+  - vite@8.4.6

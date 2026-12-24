@@ -1,0 +1,57 @@
+---
+title: عددها
+description: جداکنندهٔ هزارگان بگذارید یا عدد صحیح را به عبارت فارسی تبدیل کنید.
+---
+
+import { Playground } from '../src/Playground';
+
+<Playground group="numbers" />
+
+## عدد یا رشته؟
+
+برای ورودی نمایش‌داده‌شده در جدول، نقل‌قول نشان می‌دهد مقدار رشته است. عدد بدون نقل‌قول به تابع داده می‌شود.
+
+| فراخوانی | مقدار برگشتی | نوع |
+| --- | --- | --- |
+| `addCommas('12500.60')` | `'12,500.60'` | `string` |
+| `numberToWords(12500)` | دوازده هزار و پانصد | `string` |
+| `numberToWords(3, { ordinal: true })` | سوم | `string` |
+| `numberToWords(1.5)` | شیء خطای برگشتی | `TypeError` |
+
+## addCommas
+
+رشته یا عدد می‌گیرد و یک رشته با جداکنندهٔ هزارگان لاتین برمی‌گرداند. برای حفظ صفرهای اعشار از رشته استفاده کنید. اگر ورودی پس از پاک‌سازی قابل قالب‌بندی نباشد، خروجی رشتهٔ خالی است.
+
+```ts
+import { addCommas } from 'farsi-kit/numbers';
+
+addCommas('۱۲۳۴۵۶'); // '123,456'
+addCommas('-12345.60'); // '-12,345.60'
+addCommas('12a'); // ''
+```
+
+در این نسخه، ترکیب ارقام فارسی و لاتین مثل `'۰۱۲3'` در `addCommas` رشتهٔ خالی می‌دهد. پیش از قالب‌بندی، رقم‌ها را با `autoConvertDigitsToEN` یکدست کنید.
+
+## numberToWords
+
+عدد صحیح در بازهٔ امن جاوااسکریپت یا رشتهٔ معادل آن را به حروف می‌نویسد. برای ارقام فارسی و عربی ابتدا `autoConvertDigitsToEN` را فراخوانی کنید. برای نوشتن عدد ترتیبی، گزینهٔ `ordinal` را فعال کنید.
+
+```ts
+import { type NumberToWordsOptions, numberToWords } from 'farsi-kit/numbers';
+
+const options: NumberToWordsOptions = { ordinal: true };
+numberToWords('1,000'); // 'یک هزار'
+numberToWords(-33, options); // 'منفی سی و سوم'
+numberToWords(400); // 'چهار صد'
+```
+
+## مدیریت خطا
+
+تابع `numberToWords` برای مقدار اعشاری یا خارج از محدوده یک `KitTypeError` برمی‌گرداند. این شیء از نوع `TypeError` است و `catch` اجرا نمی‌شود. قبل از نمایش نتیجه نوع آن را بررسی کنید. اگر خالی بودن ورودی مهم است، آن را جداگانه بررسی کنید چون رشتهٔ خالی به صفر تبدیل می‌شود.
+
+```ts
+import { numberToWords } from 'farsi-kit/numbers';
+
+const value = numberToWords(1.5);
+const label = value instanceof TypeError ? 'عدد صحیح وارد کنید' : value;
+```

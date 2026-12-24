@@ -1,0 +1,36 @@
+{
+  "name": "farsi-kit-docs",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@11.18.0",
+  "scripts": {
+    "dev": "fumapress dev",
+    "build": "fumapress build",
+    "start": "fumapress start",
+    "check": "biome check . && tsc --noEmit && pnpm test",
+    "format": "biome check --write .",
+    "hooks": "lefthook install",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "dependencies": {
+    "farsi-kit": "link:../javascript",
+    "fumadocs-core": "^17.0.1",
+    "fumadocs-mdx": "^16.1.4",
+    "fumadocs-ui": "^17.0.1",
+    "fumapress": "2.2.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.12",
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/mdx": "^2.0.14",
+    "@types/node": "^24.0.0",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "lefthook": "2.3.3",
+    "tailwindcss": "^4.3.5",
+    "typescript": "7.1.2",
+    "vite": "8.4.6"
+  }
+}

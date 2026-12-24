@@ -1,0 +1,88 @@
+---
+title: موبایل
+description: قالب و پیش‌شمارهٔ یک شمارهٔ موبایل ایران را بررسی کنید.
+---
+
+import { Playground } from '../src/Playground';
+
+<Playground group="phone" />
+
+## تفاوت چهار تابع
+
+فرض کنید شمارهٔ `'09802002580'` را از فرم گرفته‌اید. تعداد رقم‌ها درست است، اما پیش‌شمارهٔ `980` در فهرست این نسخه نیست.
+
+| فراخوانی | نتیجه |
+| --- | --- |
+| `getPhoneNumberPrefix('09802002580')` | رشتهٔ `'980'` |
+| `isPhoneNumberValid('09802002580')` | `false` |
+| `phoneNumberDetail('09802002580')` | `null` |
+| `phoneNumberNormalizer('09802002580', '+98')` | پرتاب `Error` |
+
+## getPhoneNumberPrefix
+
+اگر قالب درست باشد، سه رقم اول موبایل را بدون کد کشور می‌دهد. برای شمارهٔ کوتاه یا قالب نامعتبر، نتیجه رشتهٔ خالی است.
+
+```ts
+import { getPhoneNumberPrefix } from 'farsi-kit/phone';
+
+getPhoneNumberPrefix('00989120000000'); // '912'
+getPhoneNumberPrefix('09'); // ''
+```
+
+## isPhoneNumberValid
+
+ورودی یک رشته با ارقام لاتین و خروجی مقدار بولی است. شکل داخلی، شکل بدون صفر و پیشوندهای `+98`، `98` و `0098` پذیرفته می‌شوند. فاصله یا خط تیره را قبل از بررسی حذف کنید.
+
+```ts
+import { isPhoneNumberValid } from 'farsi-kit/phone';
+
+isPhoneNumberValid('09120000000'); // true
+isPhoneNumberValid('+989120000000'); // true
+isPhoneNumberValid('0912 000 0000'); // false
+```
+
+## phoneNumberDetail
+
+برای شمارهٔ معتبر، اطلاعات ثبت‌شدهٔ پیش‌شماره را با نوع `OperatorModel` می‌دهد. مثلاً برای `0912` نام اپراتور همراه اول و منطقهٔ پایه تهران است.
+
+```ts
+import { type OperatorModel, phoneNumberDetail } from 'farsi-kit/phone';
+
+const info: OperatorModel | null = phoneNumberDetail('09120000000');
+info?.operator; // 'همراه اول'
+info?.base; // 'تهران'
+phoneNumberDetail('09040000000')?.model; // 'سیم‌کارت کودک'
+phoneNumberDetail('09'); // null
+```
+
+| فیلد | معنای مقدار |
+| --- | --- |
+| `operator` | نام اپراتوری که پیش‌شماره به آن اختصاص یافته است |
+| `base` | منطقهٔ پایه یا «کشوری» |
+| `province` | آرایهٔ مناطق مرتبط که ممکن است خالی باشد |
+| `type` | آرایهٔ نوع خط، `permanent` برای دائمی و `credit` برای اعتباری |
+| `model` | نام محصول در صورت وجود، مانند سیم‌کارت کودک |
+
+این داده‌ها از جدول محلی می‌آیند. اپراتور فعلی یک خط ترابردشده یا موقعیت مشترک را مشخص نمی‌کنند. برای ویرایش، ابتدا از رکورد و آرایه‌های آن کپی بگیرید.
+
+## phoneNumberNormalizer
+
+آرگومان دوم مشخص می‌کند شماره با `0` شروع شود یا `+98`. برای شمارهٔ ناقصی مثل `'09'` تابع `Error` پرتاب می‌کند. اگر ورودی را از فرم می‌گیرید، در بخش `catch` می‌توانید خطا را به کاربر نشان دهید. [مثال کامل مدیریت خطا](/errors) را ببینید.
+
+```ts
+import { phoneNumberNormalizer } from 'farsi-kit/phone';
+
+phoneNumberNormalizer('09120000000', '+98'); // '+989120000000'
+phoneNumberNormalizer('+989120000000', '0'); // '09120000000'
+```
+
+## ورودی فارسی
+
+```ts
+import { autoConvertDigitsToEN, isPhoneNumberValid } from 'farsi-kit';
+
+const mobile = autoConvertDigitsToEN('۰۹۱۲ ۰۰۰ ۰۰۰۰').replace(/[\s-]/g, '');
+isPhoneNumberValid(mobile); // true
+```
+
+این بررسی از فهرست محلی پیش‌شماره‌های نسخهٔ مرجع استفاده می‌کند. فعال بودن خط یا مالکیت آن را تأیید نمی‌کند.
