@@ -78,6 +78,27 @@ body {
   letter-spacing: -0.05em;
   gap: 0.45rem;
 }
+.brand img {
+  border-radius: 0.5rem;
+  mix-blend-mode: multiply;
+}
+:where(.dark) .brand img {
+  filter: invert(1);
+  mix-blend-mode: screen;
+}
+.docs-home::before {
+  content: "";
+  width: 100%;
+  aspect-ratio: 3.6;
+  flex-shrink: 0;
+  border-radius: 1rem;
+  background: #faf8f4 url("/brand/cover.jpg") center / cover no-repeat;
+}
+@media (max-width: 640px) {
+  .docs-home::before {
+    aspect-ratio: 2.6;
+  }
+}
 .sponsor {
   color: var(--color-fd-muted-foreground);
   font-size: 0.81rem;

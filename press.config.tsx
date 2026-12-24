@@ -4,6 +4,10 @@ import { metaSchema, pageSchema } from 'fumapress/schema';
 import { Sponsor } from './src/Sponsor';
 import { translations } from './src/translations';
 
+const coverUrl = process.env.SITE_URL
+  ? new URL('/brand/cover.jpg', process.env.SITE_URL).href
+  : 'https://raw.githubusercontent.com/farsi-kit/docs/main/public/brand/cover.jpg';
+
 const docs = defineDocs({
   dir: 'content',
   docs: { schema: pageSchema },
@@ -40,7 +44,14 @@ export default createPress(docs.toFumadocsSource()).config({
     renderRoot({ head, children }) {
       return (
         <html lang="fa" dir="rtl" suppressHydrationWarning>
-          <head>{head}</head>
+          <head>
+            {head}
+            <link rel="icon" type="image/png" sizes="48x48" href="/brand/favicon.png" />
+            <link rel="apple-touch-icon" sizes="180x180" href="/brand/icon.png" />
+            <meta property="og:image" content={coverUrl} />
+            <meta property="og:image:alt" content="فارسی‌کیت | Farsi Kit" />
+            <meta name="twitter:card" content="summary_large_image" />
+          </head>
           <body className="flex flex-col min-h-screen">{children}</body>
         </html>
       );
@@ -56,7 +67,10 @@ export default createPress(docs.toFumadocsSource()).config({
       return props.renderDefault({
         layout: 'docs',
         layoutProps: { sidebar: { footer: <Sponsor /> } },
-        pageProps: { tableOfContentPopover: { enabled: false } },
+        pageProps: {
+          className: props.page?.url === '/' ? 'docs-home' : undefined,
+          tableOfContentPopover: { enabled: false },
+        },
       });
     },
     layoutProps: {
@@ -64,6 +78,7 @@ export default createPress(docs.toFumadocsSource()).config({
       nav: {
         title: (
           <span className="brand" dir="ltr">
+            <img src="/brand/icon.png" alt="" width="34" height="34" />
             Farsi Kit
           </span>
         ),

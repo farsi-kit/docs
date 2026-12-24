@@ -1,7 +1,10 @@
+![Farsi Kit](./public/brand/cover.jpg)
+
 # Farsi Kit documentation
 
-Persian, right-to-left documentation built with Fumapress, MDX and React. The examples use
-the [JavaScript package](https://github.com/farsi-kit/javascript). The site starts in light mode and remembers the reader’s theme selection.
+<p dir="rtl">برای اجرای اولین مثال، <a href="./content/setup.mdx">راهنمای راه‌اندازی</a> را بخوانید. برای استفاده در ابزارهای برنامه‌نویسی، <a href="./content/agents.mdx">راهنمای مدل‌های هوش مصنوعی</a> را ببینید.</p>
+
+Persian, right-to-left documentation for the [JavaScript package](https://github.com/farsi-kit/javascript), built with Fumapress, MDX and React. The site starts in light mode and remembers the reader’s theme selection.
 
 ## Local preview
 
@@ -29,7 +32,7 @@ Rebuild the library after changing its source. Until an npm release is available
 - `src/inputNotes.tsx` describes the tested JavaScript inputs above each example. Keep the notes in sync with `../javascript/src/invalidInputs.test.ts`.
 - Fumapress builds /llms.txt and /llms-full.txt from the MDX and metadata. No hand-maintained mirror is needed.
 - The display icons under public/banks come from the Muchat affiliate dashboard. Keep both attribution files with the assets.
-- Change branding and Persian translations in `press.config.tsx` and styles in `src/app.css`.
+- The original images are in `brand/`. The site and organization profile use the smaller files in `public/brand/`. Update the navigation and metadata in `press.config.tsx` and styles in `src/app.css`.
 - Run `pnpm build` for the production build and `pnpm start` for a local preview.
   Set `SITE_URL` to the canonical production origin before deployment to enable the sitemap.
 
