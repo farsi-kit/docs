@@ -1,0 +1,71 @@
+---
+title: تاریخ و زمان
+description: فاصلهٔ یک تاریخ جلالی تا اکنون یا زمان باقی‌مانده تا یک رویداد را به فارسی نمایش دهید.
+---
+
+import { Playground } from '../src/Playground';
+
+<Playground group="time" />
+
+## کدام تابع را انتخاب کنم؟
+
+| نیاز | تابع | ورودی |
+| --- | --- | --- |
+| «۳ دقیقه قبل» | `timeAgo` | رشتهٔ تاریخ **جلالی** |
+| شمارش معکوس | `remainingTime` | تاریخ **میلادی** یا `Date` |
+
+## timeAgo
+
+تاریخ جلالی را با قالب `yyyy/mm/dd hh:mm:ss` می‌گیرد و با اکنون مقایسه می‌کند. رقم فارسی و عربی هم پذیرفته می‌شود. عدد داخل خروجی لاتین است.
+
+```ts
+import { digitsEnToFa } from 'farsi-kit/digits';
+import { timeAgo } from 'farsi-kit/time';
+
+const since = new Date('2023-09-06T09:38:20Z');
+timeAgo('1402/06/15 13:05:20', since); // '3 دقیقه قبل'
+digitsEnToFa(timeAgo('۱۴۰۲/۰۶/۲۰ ۱۳:۰۸:۲۰', since)); // 'حدود ۵ روز بعد'
+timeAgo(''); // 'اکنون'
+```
+
+| آرگومان | پیش‌فرض | کاربرد |
+| --- | --- | --- |
+| `datetime` | `''` | تاریخ جلالی. رشتهٔ خالی یعنی اکنون |
+| `since` | اکنون | تاریخی که با آن مقایسه می‌شود. در تست‌ها مقدار ثابت بدهید |
+| `timeZone` | `'Asia/Tehran'` | منطقهٔ زمانی تاریخ ورودی |
+
+قالب نادرست یا ورودی غیر رشته باعث پرتاب `TypeError` می‌شود. تاریخ بدون ساعت پذیرفته نمی‌شود.
+
+## remainingTime
+
+زمان باقی‌مانده را به سال، ماه، روز، ساعت، دقیقه و ثانیه تقسیم می‌کند. هر چیزی که سازندهٔ `Date` بپذیرد ورودی معتبر است. ماه ۳۰ روز و سال ۳۶۵ روز حساب می‌شود.
+
+```ts
+import { remainingTime } from 'farsi-kit/time';
+
+const left = remainingTime(Date.now() + 90_500);
+left.minutes; // 1
+left.seconds; // 30
+left.toString(); // '۱ دقیقه و ۳۰ ثانیه'
+left.isFinished; // false
+```
+
+بعد از رسیدن تاریخ، همهٔ مقدارها صفر، `isFinished` برابر `true` و خروجی `toString()` رشتهٔ خالی است. تاریخ نامعتبر `TypeError` پرتاب می‌کند.
+
+این تابع یک‌بار محاسبه می‌کند. برای شمارش زنده، هر ثانیه دوباره آن را فراخوانی کنید.
+
+## توابع کمکی
+
+| تابع | کار |
+| --- | --- |
+| `standardizeFaDateTime` | خروجی `toLocaleString('fa-IR')` را به قالب `timeAgo` تبدیل می‌کند |
+| `checkFormatDateTime` | قالب را بررسی می‌کند، نه درستی روز و ماه را |
+| `getTimeNow` | ساعت فعلی یک منطقه را برای مقایسه در `timeAgo` می‌دهد. جایگزین `Date.now()` نیست |
+
+```ts
+import { checkFormatDateTime, standardizeFaDateTime } from 'farsi-kit/time';
+
+standardizeFaDateTime('۱۴۰۲/۶/۳, ۲:۷:۹'); // '1402/06/03 02:07:09'
+checkFormatDateTime('1402/06/03 02:07:09'); // true
+checkFormatDateTime('1402-06-03'); // false
+```

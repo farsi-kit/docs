@@ -11,6 +11,10 @@
     "numbers",
     "text",
     "phone",
-    "banking"
+    "banking",
+    "identity",
+    "time",
+    "geography",
+    "vehicle"
   ]
 }

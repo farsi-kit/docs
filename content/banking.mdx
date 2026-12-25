@@ -1,6 +1,6 @@
 ---
-title: کارت بانکی
-description: ورودی را پاک‌سازی کنید، بانک را از روی پیش‌شماره پیدا کنید و رقم کنترل را جداگانه بسنجید.
+title: کارت، شبا و قبض
+description: شمارهٔ کارت، شبا و قبض را بررسی کنید و بانک یا شمارهٔ کارت را از ورودی استخراج کنید.
 ---
 
 import { Playground } from '../src/Playground';
@@ -8,6 +8,18 @@ import { Playground } from '../src/Playground';
 فقط از دادهٔ ساختگی استفاده کنید. در نمونهٔ اول، دو رقم آخر `62198618` را پاک کنید تا ببینید تشخیص بانک چطور از بلوبانک به سامان تغییر می‌کند. لوگو را مستندات با استفاده از `bankId` کنار نتیجه نشان می‌دهد. خود تابع فقط دادهٔ داخل کادر کد را برمی‌گرداند.
 
 <Playground group="banking" />
+
+## کدام تابع را انتخاب کنم؟
+
+| نیاز | تابع |
+| --- | --- |
+| پاک‌سازی ورودی کارت | `cardDigits` |
+| بررسی شمارهٔ کارت | `verifyCardNumber` |
+| پیدا کردن بانک برای نمایش | `resolveCardBank`، `bankTitle` |
+| نام تاریخی بانک، پیش از ادغام | `getBankNameFromCardNumber` |
+| پیدا کردن شمارهٔ کارت در متن | `extractCardNumber` |
+| بررسی شبا و استخراج شماره‌حساب | `isShebaValid`، `getShebaInfo` |
+| خواندن و بررسی قبض | `Bill` |
 
 ## cardDigits
 
@@ -71,12 +83,143 @@ acceptsCard('۶۲۱۹-۸۶'); // false
 verifyCardNumber(''); // undefined
 ```
 
-## ورودی نامعتبر
+### ورودی نامعتبر
 
 اگر بانک پیدا نشود، `resolveCardBank` مقدار `null` می‌دهد. پاس دادن همین مقدار به `bankTitle` باعث پرتاب `TypeError` می‌شود. در مثال بالا شرط `if (bank)` از این اتفاق جلوگیری می‌کند.
 
 برای `cardDigits` و `resolveCardBank` فقط رشته بفرستید. هر چهار ورودی `null`، `undefined`، `{}` و `[]` در این دو تابع `TypeError` پرتاب می‌کنند. [رفتار بقیهٔ توابع با ورودی نامعتبر](/errors) را ببینید.
 
-## محدودیت فهرست‌ها
+### محدودیت فهرست‌ها
 
 فهرست تشخیص بانک و فهرست اعتبارسنجی از دو منبع جدا هستند. برای نمونه، `170019` در فهرست نمایش بانک وجود دارد ولی اعتبارسنج نسخهٔ مرجع آن را نمی‌پذیرد. برای `627593` وضعیت برعکس است. نتیجهٔ مثبت این توابع فعال بودن کارت یا هویت دارنده را تأیید نمی‌کند.
+
+## getBankNameFromCardNumber
+
+نام فارسی بانک را از ۶ رقم اول کارت می‌دهد. نام بانک‌های ادغام‌شده تغییر نکرده است. برای نمایش به کاربر از `resolveCardBank` استفاده کنید.
+
+```ts
+import { getBankNameFromCardNumber, resolveCardBank } from 'farsi-kit/banking';
+
+getBankNameFromCardNumber('636214'); // 'بانک آینده'
+resolveCardBank('636214')?.title; // 'بانک ملی(آینده سابق)'
+getBankNameFromCardNumber('000000'); // null
+```
+
+ورودی خالی `undefined` می‌دهد. ارقام باید لاتین باشند.
+
+## extractCardNumber
+
+شماره‌های کارت را از متن استخراج می‌کند. رقم فارسی و عربی و جداکننده‌هایی مثل فاصله و خط تیره پشتیبانی می‌شوند. بدون گزینه، فقط کارت‌هایی برمی‌گردند که `verifyCardNumber` تأیید کند.
+
+```ts
+import { extractCardNumber } from 'farsi-kit/banking';
+
+const [card] = extractCardNumber('کارت: ۶۰۳۷-۷۰۱۶-۸۹۰۹-۵۴۴۳');
+card?.pure; // '6037701689095443'
+card?.base; // '۶۰۳۷-۷۰۱۶-۸۹۰۹-۵۴۴۳'
+```
+
+| گزینه | کاربرد |
+| --- | --- |
+| `checkValidation` | افزودن `isValid` به هر نتیجه |
+| `filterValidCardNumbers` | همراه با گزینهٔ قبل، فقط کارت معتبر را نگه می‌دارد |
+| `detectBankNumber` | افزودن `bankName` |
+| `includeContext` و `contextLength` | افزودن متن اطراف کارت با نام `context` |
+| `enableFuzzyMatching` | پیدا کردن شمارهٔ پوشیده، مثل `6037-XX16-8909-5443` |
+| `maxResults` | حداکثر تعداد نتیجه |
+
+اگر گزینه‌ای بدهید، مقدارهای پیش‌فرض کنار می‌روند. در این حالت برای فیلتر کردن کارت نامعتبر، هر دو گزینهٔ اول را بنویسید.
+
+```ts
+import { extractCardNumber } from 'farsi-kit/banking';
+
+const cards = extractCardNumber('6037701689095443 و 1234567890123456', {
+  checkValidation: true,
+  filterValidCardNumbers: true,
+  detectBankNumber: true,
+});
+cards.length; // 1
+cards[0]?.bankName; // 'بانک کشاورزی'
+```
+
+### توابع کمکی
+
+این توابع را `extractCardNumber` استفاده می‌کند. معمولاً لازم نیست مستقیم فراخوانی شوند.
+
+| تابع | کار |
+| --- | --- |
+| `cleanCardNumber` | حذف جداکننده‌ها |
+| `isValidCardNumberFormat` | بررسی ۱۶ رقم لاتین |
+| `quickCardNumberCheck` | بررسی سریع وجود چهار رقم پشت هم |
+| `shouldUseFuzzyMatching` | بررسی تعداد رقم‌های پوشیده |
+| `extractContext` | متن قبل و بعد از یک بازه |
+| `splitTextIntoChunks` | تقسیم متن به بخش‌های هم‌پوشان |
+| `getOptimalChunkConfig` | تنظیمات تقسیم بر اساس طول متن |
+| `removeDuplicateCardNumbers` | حذف نتیجهٔ تکراری |
+| `sortCardNumbersByPosition` | مرتب‌سازی بر اساس جای کارت. آرایهٔ ورودی را تغییر می‌دهد |
+
+ثابت‌های `cardNumberRegex`، `exactCardNumberRegex`، `fuzzyCardNumberRegex`، `acceptableKeywords`، `maskedDigitPattern`، `defaultFuzzyConfig` و `performanceThresholds` هم در دسترس‌اند.
+
+## isShebaValid
+
+طول و رقم‌های کنترل شبا را بررسی می‌کند. پیشوند `IR` اختیاری است. پیش از بررسی، فاصله‌ها را حذف و ارقام را لاتین کنید.
+
+```ts
+import { isShebaValid } from 'farsi-kit/banking';
+
+isShebaValid('IR820540102680020817909002'); // true
+isShebaValid('820540102680020817909002'); // true
+isShebaValid('IR82 0540 1026'); // false
+```
+
+## getShebaInfo
+
+بانک شبا را پیدا می‌کند. در این تابع پیشوند `IR` با حروف بزرگ **الزامی** است. برای شبای نامعتبر یا بانک ناشناخته خروجی `null` است.
+
+```ts
+import { getShebaInfo } from 'farsi-kit/banking';
+
+const info = getShebaInfo('IR820540102680020817909002');
+info?.persianName; // 'بانک پارسیان'
+info?.nickname; // 'parsian'
+if (info?.accountNumberAvailable) info.accountNumber; // '020817909002'
+```
+
+شماره‌حساب فقط برای بعضی بانک‌ها قابل استخراج است. پیش از خواندن `accountNumber` مقدار `accountNumberAvailable` را بررسی کنید. الگوهای `shebaPattern` و `shebaPatternCode` هم در دسترس‌اند.
+
+## Bill
+
+شناسهٔ قبض و شناسهٔ پرداخت را می‌گیرد و مبلغ، نوع و اعتبار قبض را حساب می‌کند. واحد پیش‌فرض مبلغ تومان است.
+
+```ts
+import { Bill } from 'farsi-kit/banking';
+
+const bill = new Bill({ billId: 7748317800142, paymentId: 1770160 });
+const result = bill.getResult();
+result.type; // 'تلفن ثابت'
+result.amount; // 1700
+result.isValid; // true
+result.barcode; // '77483178001420001770160'
+```
+
+برای مبلغ ریالی `currency: 'rial'` بدهید. اگر بارکد دارید، ابتدا شناسه‌ها را از آن بخوانید.
+
+```ts
+import { Bill } from 'farsi-kit/banking';
+
+const ids = new Bill({}).findByBarcode('77483178001420001770160');
+new Bill({ ...ids, currency: 'rial' }).getAmount(); // 17000
+```
+
+| متد | خروجی |
+| --- | --- |
+| `getResult()` | همهٔ نتیجه‌ها در یک شیء |
+| `getAmount()` | مبلغ |
+| `getBillType()` | نوع قبض یا `'unknown'` |
+| `getBarcode()` | بارکد |
+| `findByBarcode(barcode)` | دو شناسهٔ داخل بارکد |
+| `verificationBill()` | اعتبار هر دو شناسه |
+| `verificationBillId()` | اعتبار شناسهٔ قبض |
+| `verificationBillPayment()` | اعتبار شناسهٔ پرداخت |
+
+ثابت `billTypes` نوع قبض را برای هر رقم خدمت نگه می‌دارد.

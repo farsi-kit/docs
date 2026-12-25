@@ -1,0 +1,58 @@
+---
+title: استان‌ها
+description: مرکز یک استان را پیدا کنید یا از روی مختصات جغرافیایی نام استان را بگیرید.
+---
+
+import { Playground } from '../src/Playground';
+
+<Playground group="geography" />
+
+## findCapitalByProvince
+
+نام استان را می‌گیرد و مرکز آن را برمی‌گرداند. حروف عربی ي و ك تبدیل می‌شوند، اما بقیهٔ نام باید دقیق باشد. کلمهٔ «استان» یا فاصلهٔ اضافه را حذف کنید.
+
+```ts
+import { findCapitalByProvince } from 'farsi-kit/geography';
+
+findCapitalByProvince('مرکزی'); // 'اراک'
+findCapitalByProvince('خراسان رضوي'); // 'مشهد'
+```
+
+اگر استان پیدا نشود، تابع خطا پرتاب می‌کند. برای ورودی کاربر از `try/catch` استفاده کنید.
+
+```ts
+import { findCapitalByProvince } from 'farsi-kit/geography';
+
+function capitalOf(province: string) {
+  try {
+    return findCapitalByProvince(province);
+  } catch {
+    return null;
+  }
+}
+
+capitalOf('استان فارس'); // null
+```
+
+## findProvinceFromCoordinate
+
+استانی را پیدا می‌کند که نقطه داخل آن است. نتیجه نام فارسی `fa` و انگلیسی `en` دارد. برای نقطهٔ خارج از ایران خطا پرتاب می‌کند.
+
+```ts
+import { findProvinceFromCoordinate } from 'farsi-kit/geography';
+
+const province = findProvinceFromCoordinate({ latitude: 35.6892, longitude: 51.389 });
+province.fa; // 'تهران'
+province.en; // 'Tehran'
+```
+
+مرز استان‌ها ساده شده است و نزدیک مرز ممکن است نتیجه دقیق نباشد.
+
+این تابع حدود ۱۰۰ کیلوبایت دادهٔ فشرده به باندل اضافه می‌کند. توابع دیگر این داده را وارد باندل نمی‌کنند. در مرورگر می‌توانید آن را هنگام نیاز بارگذاری کنید.
+
+```ts
+async function detectProvince(latitude: number, longitude: number) {
+  const { findProvinceFromCoordinate } = await import('farsi-kit/geography');
+  return findProvinceFromCoordinate({ latitude, longitude });
+}
+```

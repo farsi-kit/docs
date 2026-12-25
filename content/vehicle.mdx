@@ -1,0 +1,69 @@
+---
+title: پلاک خودرو
+description: پلاک خودرو یا موتورسیکلت را بخوانید و استان، نوع و اعتبار آن را بگیرید.
+---
+
+import { Playground } from '../src/Playground';
+
+<Playground group="vehicle" />
+
+## getNumberPlateInfo
+
+برای بیشتر کاربردها همین تابع کافی است. پلاک ۷ رقمی خودرو و پلاک ۸ رقمی موتورسیکلت است. ارقام باید لاتین باشند.
+
+```ts
+import { getNumberPlateInfo } from 'farsi-kit/vehicle';
+
+const { info, isValid } = getNumberPlateInfo('12ب14547');
+isValid; // true
+info.type; // 'Car'
+info.province; // 'مرکزی'
+info.category; // 'شخصی'
+info.template; // '12ب145ایران47'
+```
+
+ورودی را به‌صورت شیء هم می‌توانید بدهید.
+
+```ts
+import { getNumberPlateInfo } from 'farsi-kit/vehicle';
+
+getNumberPlateInfo({ number: '1214547', char: 'ب' }).isValid; // true
+getNumberPlateInfo('12145478').info.type; // 'Motorcycle'
+```
+
+| فیلد `info` | معنا |
+| --- | --- |
+| `type` | `'Car'` یا `'Motorcycle'` |
+| `province` | استان یا منطقه. برای کد ناشناخته `null` است |
+| `category` | کاربری پلاک خودرو، مثل شخصی یا دولتی. برای موتورسیکلت `null` است |
+| `template` | متن کامل پلاک |
+| `details` | بخش‌های جداشدهٔ پلاک |
+
+## پلاک نامعتبر
+
+| ورودی | نتیجه |
+| --- | --- |
+| تعداد رقم غیر از ۷ یا ۸ | پرتاب خطا |
+| صفر در هر رقمی جز رقم آخر | `isValid: false` |
+| حرف یا استان ناشناخته | `isValid: false` |
+
+پیش از فراخوانی، تعداد رقم‌ها را بررسی کنید یا خطا را در `catch` بگیرید.
+
+## توابع مرحله‌ای
+
+`getNumberPlateInfo` از این توابع ساخته شده است. ورودی آن‌ها پلاک جداشده با فیلدهای `numbers` و `char` است.
+
+| تابع | کار |
+| --- | --- |
+| `getPlateInfo` | خواندن پلاک بدون بررسی اعتبار |
+| `isPlateValid` | بررسی خروجی `getPlateInfo` |
+| `getPlateHandler` | انتخاب تابع خودرو یا موتورسیکلت |
+| `carHandler` | خواندن پلاک ۷ رقمی |
+| `motorcycleHandler` | خواندن پلاک ۸ رقمی |
+
+```ts
+import { getPlateInfo, isPlateValid } from 'farsi-kit/vehicle';
+
+const plate = { numbers: '1214547', char: 'ب' };
+isPlateValid(getPlateInfo(plate), plate.numbers); // true
+```

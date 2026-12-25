@@ -1,0 +1,81 @@
+---
+title: کد ملی و شناسهٔ ملی
+description: کد ملی اشخاص و شناسهٔ ملی شرکت‌ها را بررسی کنید، محل صدور را پیدا کنید یا برای تست کد بسازید.
+---
+
+import { Playground } from '../src/Playground';
+
+<Playground group="identity" />
+
+## کدام تابع را انتخاب کنم؟
+
+| نیاز | تابع |
+| --- | --- |
+| بررسی کد ملی در فرم | `verifyIranianNationalId` |
+| بررسی شناسهٔ ملی شرکت | `verifyIranianLegalId` |
+| شهر و استان محل صدور | `getPlaceByIranNationalId` |
+| ساختن کد ملی برای تست | `createIranianNationalId` |
+
+همهٔ توابع این بخش رقم لاتین می‌خواهند. ورودی فرم را ابتدا با `autoConvertDigitsToEN` تبدیل کنید. معتبر بودن کد، هویت شخص یا وجود شرکت را تأیید نمی‌کند.
+
+## verifyIranianNationalId
+
+ورودی ۸ تا ۱۰ رقم است و صفرهای حذف‌شدهٔ ابتدای کد اضافه می‌شوند. رشته بدهید تا صفر اول از بین نرود. خروجی همیشه `true` یا `false` است.
+
+```ts
+import { verifyIranianNationalId } from 'farsi-kit/identity';
+
+verifyIranianNationalId('0499370899'); // true
+verifyIranianNationalId('1111111111'); // false
+verifyIranianNationalId('7400076205', { checkPrefix: true }); // false
+```
+
+با `checkPrefix: true` سه رقم اول هم با فهرست `validNationalIdPrefixes` مقایسه می‌شود. این فهرست کامل نیست و ممکن است کد درستی را رد کند، پس برای فرم عمومی آن را فعال نکنید.
+
+## verifyIranianLegalId
+
+شناسهٔ ۱۱ رقمی شرکت را بررسی می‌کند. ورودی خالی `undefined` می‌دهد.
+
+```ts
+import { verifyIranianLegalId } from 'farsi-kit/identity';
+
+verifyIranianLegalId('10380284790'); // true
+verifyIranianLegalId('10380284792'); // false
+verifyIranianLegalId(''); // undefined
+```
+
+## getPlaceByIranNationalId
+
+شهر و استان را از سه رقم اول پیدا می‌کند. درستی کد را بررسی نمی‌کند. برای کد ناشناخته یا طولی غیر از ۱۰ خروجی `null` و برای ورودی خالی `undefined` است.
+
+```ts
+import { getPlaceByIranNationalId } from 'farsi-kit/identity';
+
+const place = getPlaceByIranNationalId('2540201288');
+place?.city; // 'استهبان'
+place?.province; // 'فارس'
+```
+
+## createIranianNationalId
+
+یک کد ۱۰ رقمی تصادفی با رقم کنترل درست می‌سازد. فقط برای تست و دادهٔ نمونه از آن استفاده کنید. کد ساخته‌شده ممکن است به شخصی واقعی تعلق داشته باشد.
+
+```ts
+import { createIranianNationalId } from 'farsi-kit/identity';
+
+createIranianNationalId().length; // 10
+createIranianNationalId({ randomGenerator: () => 0.5 }); // '5555555555'
+```
+
+با `preventRepeatedDigits: true` تابع تا `maxRetries` بار تلاش می‌کند کدی بدون رقم‌های یکسان بسازد. برای تست تکرارپذیر، `randomGenerator` بدهید.
+
+## توابع دیگر
+
+| تابع | کار |
+| --- | --- |
+| `createIranianNationalIdDetailed` | کد را همراه با رقم‌ها، رقم کنترل و تعداد تلاش برمی‌گرداند |
+| `createIranianRoundNationalId` | منسوخ شده. از `createIranianNationalId({ preventRepeatedDigits: true })` استفاده کنید |
+| `isValidNationalIdFormat` | فقط ۱۰ رقم بودن را بررسی می‌کند |
+| `validateNationalIdChecksum` | قالب و رقم کنترل را بررسی می‌کند، ولی `1111111111` را می‌پذیرد |
+
+ثابت `invalidNationalIdSequences` کدهایی با ۱۰ رقم یکسان را نگه می‌دارد.

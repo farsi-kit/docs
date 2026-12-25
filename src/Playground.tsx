@@ -3,21 +3,16 @@ import { resolveCardBank } from 'farsi-kit/banking';
 import { useId, useState } from 'react';
 import { bankLogos } from './bankLogos';
 import {
-  allFunctions,
   type Demo,
   evaluateExample,
   examples,
   formatValue,
   type Group,
   groups,
+  groupTitles,
+  optionOf,
 } from './examples';
 import { inputNotes } from './inputNotes';
-
-const options = {
-  numberToWords: 'عدد ترتیبی',
-  phoneNumberNormalizer: 'پیشوند داخلی 0',
-  bankTitle: 'عنوان فارسی',
-} as const;
 
 function CopyCode({ code }: { code: string }) {
   const [status, setStatus] = useState<'ready' | 'copied' | 'manual'>('ready');
@@ -81,13 +76,10 @@ export function Playground({ group }: { group?: Group }) {
   const demo = examples[active];
   const { code, value, thrown } = evaluateExample(active, input, alternate);
   const { type, text } = formatValue(value);
-  const option =
-    active === 'numberToWords' || active === 'phoneNumberNormalizer' || active === 'bankTitle'
-      ? options[active]
-      : undefined;
+  const option = optionOf(active);
   const prefix = active === 'resolveCardBank' || active === 'bankTitle';
   const bank = prefix && input ? resolveCardBank(input) : null;
-  const functions = group ? groups[group] : allFunctions;
+  const sections = group ? [group] : (Object.keys(groups) as Group[]);
   function change(name: Demo) {
     select(name);
     update(examples[name].sample);
@@ -104,11 +96,20 @@ export function Playground({ group }: { group?: Group }) {
             value={active}
             onChange={(e) => change(e.target.value as Demo)}
           >
-            {functions.map((item) => (
-              <option key={item} value={item}>
-                {item}
-              </option>
-            ))}
+            {sections.map((section) => {
+              const items = groups[section].map((item) => (
+                <option key={item} value={item}>
+                  {item}
+                </option>
+              ));
+              return group ? (
+                items
+              ) : (
+                <optgroup key={section} label={groupTitles[section]}>
+                  {items}
+                </optgroup>
+              );
+            })}
           </select>
           <svg
             aria-hidden="true"
@@ -155,7 +156,7 @@ export function Playground({ group }: { group?: Group }) {
               checked={alternate}
               onChange={(e) => toggle(e.currentTarget.checked)}
             />
-            {option}
+            {option.label}
           </label>
         )}
         <CopyCode code={code} key={code} />

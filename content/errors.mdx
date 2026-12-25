@@ -11,10 +11,16 @@ description: در محیط آزمایش، بالای ورودی هر تابع ن
 
 | تابع | با `null` یا `undefined` | با `{}` یا `[]` |
 | --- | --- | --- |
-| `digitsEnToFa`، `digitsFaToEn`، `digitsArToFa` | پرتاب `TypeError` | پرتاب `TypeError` |
+| همهٔ توابع `digits...` | پرتاب `TypeError` | پرتاب `TypeError` |
 | `autoConvertDigitsToEN` | خود ورودی | پرتاب `TypeError` |
-| `toPersianChars`، `normalizeText` | رشتهٔ خالی `''` | پرتاب `TypeError` |
+| `toPersianChars`، `cleanText`، `normalizeText` | رشتهٔ خالی `''` | پرتاب `TypeError` |
+| `halfSpace`، `isPersian`، `isArabic` | پرتاب `TypeError` | پرتاب `TypeError` |
+| `hasPersian`، `hasArabic` | `false` | `false` |
+| `slugify`، `analyzeText` و توابع مشابه | پرتاب `Error` | پرتاب `Error` |
 | `addCommas` | `''` | `''` |
+| `removeCommas`، `addOrdinalSuffix` | پرتاب `TypeError` | پرتاب `TypeError` |
+| `wordsToNumber` | `''` | پرتاب `TypeError` |
+| `moneyWordsToNumber` و دو تابع مشابه | `0` | `0` |
 | `numberToWords` | برگشت شیء `TypeError` | برگشت شیء `TypeError` |
 | `getPhoneNumberPrefix` | `''` | `''` |
 | `isPhoneNumberValid` | `false` | `false` |
@@ -22,7 +28,31 @@ description: در محیط آزمایش، بالای ورودی هر تابع ن
 | `phoneNumberNormalizer` | پرتاب `Error` | پرتاب `Error` |
 | `cardDigits`، `resolveCardBank` | پرتاب `TypeError` | پرتاب `TypeError` |
 | `bankTitle` | پرتاب `TypeError` | `undefined` |
-| `verifyCardNumber` | `undefined` | `false` |
+| `verifyCardNumber`، `verifyIranianLegalId` | `undefined` | `false` |
+| `getBankNameFromCardNumber`، `getPlaceByIranNationalId` | `undefined` | `null` |
+| `extractCardNumber` | `[]` | `[]` |
+| `isShebaValid`، `getShebaInfo` | پرتاب `TypeError` | پرتاب `TypeError` |
+| `verifyIranianNationalId` | `false` | `false` |
+| `getNumberPlateInfo` | پرتاب `TypeError` | پرتاب `TypeError` |
+| `findCapitalByProvince` | پرتاب `KitError` | پرتاب `TypeError` |
+
+در `timeAgo` مقدار `undefined` یعنی اکنون. بقیهٔ ورودی‌های این جدول در آن `TypeError` پرتاب می‌کنند.
+
+## کدام توابع برای متن نادرست خطا پرتاب می‌کنند؟
+
+بیشتر توابع برای رشتهٔ نادرست مقداری مثل `false` یا `null` برمی‌گردانند. این موارد استثنا هستند. ورودی کاربر را در آن‌ها داخل `try/catch` بگذارید.
+
+| تابع | علت خطا | نوع |
+| --- | --- | --- |
+| `phoneNumberNormalizer` | شمارهٔ نامعتبر | `Error` |
+| `slugify`، `analyzeText` و توابع مشابه | رشتهٔ خالی | `Error` |
+| `getNumberPlateInfo` | تعداد رقم غیر از ۷ یا ۸ | `KitError` |
+| `findCapitalByProvince` | استان ناشناخته | `KitError` |
+| `findProvinceFromCoordinate` | نقطهٔ خارج از ایران | `KitError` |
+| `timeAgo`، `remainingTime` | تاریخ نادرست | `TypeError` |
+| `urlFix` | نشانی خراب | `URIError` |
+
+`KitError` از نوع `Error` است و از پکیج export نمی‌شود. برای تشخیص آن `error.name` را بررسی کنید.
 
 ## چرا محتویات آرایه مهم است؟
 

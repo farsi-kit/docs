@@ -1,11 +1,21 @@
 ---
 title: عددها
-description: جداکنندهٔ هزارگان بگذارید یا عدد صحیح را به عبارت فارسی تبدیل کنید.
+description: جداکنندهٔ هزارگان بگذارید، عدد را به حروف بنویسید یا عبارت فارسی را به عدد تبدیل کنید.
 ---
 
 import { Playground } from '../src/Playground';
 
 <Playground group="numbers" />
+
+## کدام تابع را انتخاب کنم؟
+
+| نیاز | تابع |
+| --- | --- |
+| گذاشتن یا برداشتن جداکنندهٔ هزارگان | `addCommas`، `removeCommas` |
+| عدد به حروف | `numberToWords` |
+| حروف به عدد | `wordsToNumber` |
+| مبلغ به حروف، همراه با تومان یا ریال | `moneyWordsToNumber`، `tomansWordsToNumber`، `rialsWordsToNumber` |
+| «سه» به «سوم» و برعکس | `addOrdinalSuffix`، `removeOrdinalSuffix` |
 
 ## عدد یا رشته؟
 
@@ -32,6 +42,17 @@ addCommas('12a'); // ''
 
 در این نسخه، ترکیب ارقام فارسی و لاتین مثل `'۰۱۲3'` در `addCommas` رشتهٔ خالی می‌دهد. پیش از قالب‌بندی، رقم‌ها را با `autoConvertDigitsToEN` یکدست کنید.
 
+## removeCommas
+
+ویرگول‌های لاتین را حذف می‌کند و یک عدد برمی‌گرداند. ورودی باید رشته باشد. رقم فارسی را ابتدا با `autoConvertDigitsToEN` تبدیل کنید، وگرنه نتیجه `NaN` است.
+
+```ts
+import { removeCommas } from 'farsi-kit/numbers';
+
+removeCommas('30,000,000'); // 30000000
+removeCommas('۳۰'); // NaN
+```
+
 ## numberToWords
 
 عدد صحیح در بازهٔ امن جاوااسکریپت یا رشتهٔ معادل آن را به حروف می‌نویسد. برای ارقام فارسی و عربی ابتدا `autoConvertDigitsToEN` را فراخوانی کنید. برای نوشتن عدد ترتیبی، گزینهٔ `ordinal` را فعال کنید.
@@ -45,7 +66,7 @@ numberToWords(-33, options); // 'منفی سی و سوم'
 numberToWords(400); // 'چهار صد'
 ```
 
-## مدیریت خطا
+### مدیریت خطا
 
 تابع `numberToWords` برای مقدار اعشاری یا خارج از محدوده یک `KitTypeError` برمی‌گرداند. این شیء از نوع `TypeError` است و `catch` اجرا نمی‌شود. قبل از نمایش نتیجه نوع آن را بررسی کنید. اگر خالی بودن ورودی مهم است، آن را جداگانه بررسی کنید چون رشتهٔ خالی به صفر تبدیل می‌شود.
 
@@ -54,4 +75,85 @@ import { numberToWords } from 'farsi-kit/numbers';
 
 const value = numberToWords(1.5);
 const label = value instanceof TypeError ? 'عدد صحیح وارد کنید' : value;
+```
+
+## wordsToNumber
+
+عبارت فارسی را به عدد تبدیل می‌کند. رقم، علامت «منفی» و پسوند ترتیبی را هم می‌فهمد. کلمهٔ ناشناخته نادیده گرفته می‌شود و خطایی رخ نمی‌دهد.
+
+```ts
+import { wordsToNumber } from 'farsi-kit/numbers';
+
+wordsToNumber('منفی سه هزار'); // -3000
+wordsToNumber('سه هزار و 200'); // 3200
+wordsToNumber('چهار صد و پنجاه'); // 450
+wordsToNumber('سلام دنیا'); // 0
+```
+
+| گزینه | کاربرد |
+| --- | --- |
+| `digits` | رقم خروجی، یکی از `'en'`، `'fa'` یا `'ar'` |
+| `addCommas` | جداکنندهٔ هزارگان در خروجی |
+| `fuzzy` | اصلاح غلط املایی با نزدیک‌ترین کلمهٔ عددی |
+| `autoConvertDigitsToEn` | تبدیل رقم فارسی و عربی پیش از پردازش |
+| `autoConvertArabicCharsToPersian` | تبدیل ي و ك پیش از پردازش |
+
+خروجی عدد است. با `addCommas: true` یا رقم فارسی و عربی، خروجی رشته می‌شود و تایپ آن هم تغییر می‌کند. برای ورودی خالی، خروجی `''` است.
+
+```ts
+import { wordsToNumber } from 'farsi-kit/numbers';
+
+wordsToNumber('دوازده هزار و بیست و دو', { digits: 'fa', addCommas: true }); // '۱۲,۰۲۲'
+wordsToNumber('یگصد و بنجاه هزار', { fuzzy: true }); // 150000
+wordsToNumber('بيست', { autoConvertArabicCharsToPersian: true }); // 20
+```
+
+گزینهٔ `fuzzy` هر کلمه‌ای را به نزدیک‌ترین کلمهٔ عددی تغییر می‌دهد. آن را فقط برای ورودی‌ای فعال کنید که می‌دانید عدد است.
+
+## moneyWordsToNumber
+
+مبلغ را از متن می‌خواند. در گفتار، «صد تومن» یعنی صد هزار تومان. به همین دلیل، تابع به‌طور پیش‌فرض عددهای کمتر از ۱۰۰۰ را در ۱۰۰۰ ضرب می‌کند. برای خواندن دقیق عدد، `formal: true` بدهید.
+
+```ts
+import { moneyWordsToNumber } from 'farsi-kit/numbers';
+
+moneyWordsToNumber('صد تومن'); // 100000
+moneyWordsToNumber('یک میلیون تومان'); // 1000000
+moneyWordsToNumber('صد تومان', { formal: true }); // 100
+moneyWordsToNumber('صد تومان', { formal: true, to: 'rial' }); // 1000
+```
+
+واحد پول از متن تشخیص داده می‌شود. برای تعیین دستی آن از `from` و برای تبدیل واحد از `to` استفاده کنید. مقدار هر دو `'toman'` یا `'rial'` است. اگر عددی در متن نباشد، خروجی `0` است.
+
+### tomansWordsToNumber و rialsWordsToNumber
+
+همان تابع با واحد مبدأ مشخص است. وقتی می‌دانید مبلغ به تومان یا ریال است، از این دو استفاده کنید.
+
+```ts
+import { rialsWordsToNumber, tomansWordsToNumber } from 'farsi-kit/numbers';
+
+tomansWordsToNumber('یک', { to: 'rial' }); // 10000
+rialsWordsToNumber('صد ریال', { to: 'toman' }); // 10000
+```
+
+## addOrdinalSuffix
+
+پسوند ترتیبی را به انتهای عدد فارسی اضافه می‌کند.
+
+```ts
+import { addOrdinalSuffix } from 'farsi-kit/numbers';
+
+addOrdinalSuffix('چهل و سه'); // 'چهل و سوم'
+addOrdinalSuffix('سی'); // 'سی اُم'
+```
+
+## removeOrdinalSuffix
+
+پسوند ترتیبی را حذف می‌کند. این تابع عدد بودن کلمه را بررسی نمی‌کند و «م» یا «ام» پایانی هر کلمه‌ای را برمی‌دارد.
+
+```ts
+import { removeOrdinalSuffix } from 'farsi-kit/numbers';
+
+removeOrdinalSuffix('چهل و سوم'); // 'چهل و سه'
+removeOrdinalSuffix('قلم'); // 'قل'
 ```

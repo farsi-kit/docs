@@ -1,19 +1,32 @@
 ---
 title: متن
-description: برای اصلاح حروف از تبدیل ساده و برای آماده‌سازی جست‌وجو از یکدست‌سازی کامل استفاده کنید.
+description: حروف و نیم‌فاصله را اصلاح کنید، اسلاگ بسازید، زبان متن را تشخیص دهید یا آن را تحلیل کنید.
 ---
 
 import { Playground } from '../src/Playground';
 
 <Playground group="text" />
 
-## تفاوت دو تابع
+## کدام تابع را انتخاب کنم؟
 
-| ورودی | خروجی `toPersianChars` | خروجی `normalizeText` |
-| --- | --- | --- |
-| `می‌روم` | `می‌روم` | `میروم` |
-| `كالا 12` | `کالا 12` | `کالا ۱۲` |
-| `سَلام!!!` | `سَلام!!!` | `سلام!` |
+| نیاز | تابع |
+| --- | --- |
+| تبدیل ي و ك به ی و ک | `toPersianChars` |
+| تمیز کردن متن برای نمایش | `cleanText` |
+| ساختن کلید جست‌وجو | `normalizeText` |
+| اصلاح نیم‌فاصله | `halfSpace` |
+| ساختن اسلاگ | `slugify` |
+| خوانا کردن نشانی فارسی | `urlFix` |
+| تشخیص فارسی یا عربی بودن متن | `isPersian`، `hasPersian`، `isArabic`، `hasArabic` |
+| آمار، احساس و کلمات کلیدی متن | `analyzeText` |
+
+## تفاوت سه تابع پاک‌سازی
+
+| ورودی | `toPersianChars` | `cleanText` | `normalizeText` |
+| --- | --- | --- | --- |
+| `می‌روم` | `می‌روم` | `می‌روم` | `میروم` |
+| `كالا 12` | `کالا 12` | `کالا ۱۲` | `کالا ۱۲` |
+| `سَلام!!!` | `سَلام!!!` | `سلام!` | `سلام!` |
 
 ## toPersianChars
 
@@ -24,6 +37,16 @@ import { toPersianChars } from 'farsi-kit/text';
 
 toPersianChars('كالاى علي'); // 'کالای علی'
 toPersianChars('كلي {{ي}}'); // 'کلی {{ي}}'
+```
+
+## cleanText
+
+اعراب و علامت‌های تکراری را حذف، فاصله‌ها را یکدست و ارقام لاتین را فارسی می‌کند. نیم‌فاصله باقی می‌ماند.
+
+```ts
+import { cleanText } from 'farsi-kit/text';
+
+cleanText('سَلامٌ   123   دنیا'); // 'سلام ۱۲۳ دنیا'
 ```
 
 ## normalizeText
@@ -38,3 +61,148 @@ normalizeText('می‌روم'); // 'میروم'
 ```
 
 برای متن قابل نمایش که باید نیم‌فاصله یا جای‌نگهدارهای قالب را حفظ کند، از `toPersianChars` استفاده کنید. برای جست‌وجو می‌توانید یک نسخهٔ جداگانه از متن یکدست‌شده بسازید.
+
+## halfSpace
+
+پیشوند، پسوند و کلمه‌های مرکبی را که با فاصله نوشته شده‌اند اصلاح می‌کند. «ها» و کلمه‌های مرکب نیم‌فاصله می‌گیرند. «تر» و «ترین» به کلمه می‌چسبند. فاصلهٔ پیش از علامت‌هایی مثل ویرگول و نقطه حذف می‌شود.
+
+```ts
+import { halfSpace } from 'farsi-kit/text';
+
+halfSpace('می رود'); // 'می‌رود'
+halfSpace('خانه ها بزرگ تر شدند'); // 'خانه‌ها بزرگتر شدند'
+```
+
+خروجی یک خط است و شکست خط‌ها به فاصله تبدیل می‌شوند. متن چندخطی را خط‌به‌خط پردازش کنید.
+
+## slugify
+
+از عنوان، اسلاگ می‌سازد. حروف فارسی و نیم‌فاصله حفظ می‌شوند، «آ» به «ا» تبدیل می‌شود و ارقام به‌طور پیش‌فرض فارسی‌اند. ورودی خالی باعث پرتاب `Error` می‌شود.
+
+```ts
+import { slugify } from 'farsi-kit/text';
+
+slugify('سلام، دنیا!'); // 'سلام-دنیا'
+slugify('آموزش React 19'); // 'اموزش-react-۱۹'
+slugify('سال ۱۴۰۰', { separator: '_', preserveNumbers: false }); // 'سال_1400'
+```
+
+| گزینه | پیش‌فرض | کاربرد |
+| --- | --- | --- |
+| `separator` | `'-'` | جداکنندهٔ کلمات |
+| `lowercase` | `true` | کوچک کردن حروف لاتین |
+| `removeRepeatedSeparators` | `true` | حذف جداکنندهٔ تکراری |
+| `maxLength` | بدون محدودیت | حداکثر طول |
+| `preserveNumbers` | `true` | ارقام فارسی. با `false` ارقام لاتین می‌شوند |
+| `customReplacements` | `{}` | جایگزینی دلخواه. کلیدها عبارت منظم‌اند |
+
+### میان‌برها
+
+| تابع | معادل |
+| --- | --- |
+| `createSlug(text, '_')` | `slugify` با جداکنندهٔ دلخواه |
+| `slugifySimple(text)` | `slugify` با تنظیمات پیش‌فرض |
+| `slugifyWithNumbers(text)` | `slugify` با ارقام فارسی |
+
+## urlFix
+
+نشانی کدشده را به متن فارسی خوانا تبدیل می‌کند. آرگومان دوم جای **اولین** فاصله قرار می‌گیرد. نشانی خراب باعث پرتاب `URIError` می‌شود.
+
+```ts
+import { urlFix } from 'farsi-kit/text';
+
+urlFix('https://fa.wikipedia.org/wiki/%D8%AF%DB%8C%D8%A7%DA%A9%D9%88'); // 'https://fa.wikipedia.org/wiki/دیاکو'
+urlFix('/a%20b%20c', '-'); // '/a-b c'
+```
+
+## isPersian و hasPersian
+
+`isPersian` می‌پرسد «آیا **همهٔ** متن فارسی است؟» و `hasPersian` می‌پرسد «آیا متن **حداقل یک** نویسهٔ فارسی دارد؟»
+
+```ts
+import { hasPersian, isPersian } from 'farsi-kit/text';
+
+isPersian('سلام دنیا'); // true
+isPersian('سلام world'); // false
+hasPersian('سلام world'); // true
+```
+
+حرف‌هایی مثل «ئ» و «ؤ» به‌طور پیش‌فرض پذیرفته نمی‌شوند. برای پذیرفتن آن‌ها آرگومان دوم را `true` بدهید. آرگومان سوم `isPersian` الگوی نویسه‌هایی است که باید نادیده گرفته شوند.
+
+```ts
+import { isPersian } from 'farsi-kit/text';
+
+isPersian('مسئول'); // false
+isPersian('مسئول', true); // true
+```
+
+`isFarsi` و `hasFarsi` نام دیگر همین دو تابع‌اند.
+
+## isArabic و hasArabic
+
+این دو تابع دنبال حرف‌هایی مثل ي، ك و ة می‌گردند که در فارسی نیستند. جملهٔ عربی بدون این حرف‌ها تشخیص داده نمی‌شود.
+
+```ts
+import { hasArabic, isArabic } from 'farsi-kit/text';
+
+isArabic('هل هذا نص فارسي؟'); // true
+isArabic('سلام دنیا'); // false
+hasArabic('hello علي'); // true
+```
+
+## autoArabicToPersian
+
+اگر `hasArabic` حرف عربی پیدا کند، متن را با `toPersianChars` تبدیل می‌کند. در غیر این صورت خود ورودی را برمی‌گرداند. در بیشتر موارد `toPersianChars` کافی است.
+
+```ts
+import { autoArabicToPersian } from 'farsi-kit/text';
+
+autoArabicToPersian('علي'); // 'علی'
+```
+
+## analyzeText
+
+متن را با فهرست کلمات بررسی می‌کند و آمار، خوانایی، زبان، احساس، کلمات کلیدی و سبک را برمی‌گرداند. نتیجه تقریبی است و از مدل زبانی استفاده نمی‌کند. ورودی خالی باعث پرتاب `Error` می‌شود.
+
+```ts
+import { analyzeText } from 'farsi-kit/text';
+
+const result = analyzeText('این محصول عالی است. خیلی خوب کار می‌کند!');
+result.statistics.totalWords; // 8
+result.statistics.totalSentences; // 2
+result.language.primaryLanguage; // 'persian'
+result.sentiment.polarity; // 'مثبت'
+```
+
+| بخش نتیجه | محتوا |
+| --- | --- |
+| `statistics` و `ratios` | تعداد و نسبت نویسه، کلمه، جمله و بند |
+| `readability` | پیچیدگی و زمان مطالعه به دقیقه |
+| `language` | زبان غالب و درصد اطمینان |
+| `sentiment` | مثبت، منفی یا خنثی، همراه با امتیاز |
+| `keywords` | کلمات پرتکرار و اصطلاحات فنی |
+| `style` | سبک و لحن |
+| `suggestions` و `quality` | پیشنهاد اصلاح و امتیاز کیفیت |
+
+هر بخش را می‌توانید با گزینه‌هایی مثل `includeSentiment: false` غیرفعال کنید. `keywordLimit` تعداد کلمات کلیدی و `wordsPerMinute` سرعت مطالعه را تعیین می‌کند.
+
+### فقط یک بخش از نتیجه
+
+| تابع | خروجی |
+| --- | --- |
+| `getTextSummary(text)` | خلاصهٔ تحلیل در چند جملهٔ فارسی |
+| `getTextComplexity(text)` | `'ساده'`، `'متوسط'` یا `'پیچیده'` |
+| `getTextSentiment(text)` | `'مثبت'`، `'منفی'` یا `'خنثی'` |
+| `getTextKeywords(text, limit)` | آرایهٔ کلمات پرتکرار، به‌طور پیش‌فرض تا ۵ کلمه |
+
+```ts
+import { getTextComplexity, getTextKeywords, getTextSentiment } from 'farsi-kit/text';
+
+getTextSentiment('این محصول عالی است'); // 'مثبت'
+getTextComplexity('سلام'); // 'ساده'
+getTextKeywords('کتاب خوب کتاب', 1); // ['کتاب']
+```
+
+## ثابت‌ها
+
+مجموعه‌نویسه‌های `isPersian` با نام‌های `faAlphabet`، `faNumber`، `faShortVowels`، `faOthers`، `faMixedWithArabic`، `faText` و `faComplexText` در دسترس‌اند. `TRIM_REGEX` نویسه‌هایی را مشخص می‌کند که `isPersian` نادیده می‌گیرد.

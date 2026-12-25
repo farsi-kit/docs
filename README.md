@@ -28,6 +28,8 @@ Rebuild the library after changing its source. Until an npm release is available
 
 - Edit guides in `content/` and navigation in `content/meta.json`.
 - Interactive examples live in `src/Playground.tsx`. They run in the browser without sending input to a server.
+- Add a playground example in `src/examples.ts` and an input note in `src/inputNotes.tsx`. Aliases, helpers and functions that take objects are only documented in `content/`.
+- Write results in TypeScript blocks as `call(); // value`. The tests run each block and compare the value. They also fail if a public name of the library is missing from the guides.
 - Run `pnpm test` to check the live examples, error display, copy text and local bank logos.
 - `src/inputNotes.tsx` describes the tested JavaScript inputs above each example. Keep the notes in sync with `../javascript/src/invalidInputs.test.ts`.
 - Fumapress builds /llms.txt and /llms-full.txt from the MDX and metadata. No hand-maintained mirror is needed.

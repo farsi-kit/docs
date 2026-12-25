@@ -21,7 +21,7 @@ pnpm add ../javascript/farsi-kit-0.1.0.tgz
 
 ## ایمپورت عمومی
 
-برای بیشتر برنامه‌ها ایمپورت نام‌دار از ریشه کافی است. خروجی پکیج ESM است و فایل‌های تعریف تایپ همراه آن نصب می‌شوند.
+برای بیشتر برنامه‌ها ایمپورت نام‌دار از ریشه کافی است. خروجی پکیج ESM است و فایل‌های تعریف تایپ همراه آن نصب می‌شوند. `require` پشتیبانی نمی‌شود. تنها وابستگی پکیج `fastest-levenshtein` است که گزینهٔ `fuzzy` در `wordsToNumber` از آن استفاده می‌کند.
 
 ```ts
 import { digitsEnToFa, toPersianChars } from 'farsi-kit';
@@ -42,20 +42,36 @@ const result = numberToWords(3, options);
 if (typeof result === 'string') console.log(result); // 'سوم'
 ```
 
+### مسیرهای عمومی
+
+| مسیر | محتوا |
+| --- | --- |
+| `farsi-kit/digits` | [ارقام](/digits) |
+| `farsi-kit/numbers` | [عددها](/numbers) |
+| `farsi-kit/text` | [متن](/text) |
+| `farsi-kit/phone` | [موبایل](/phone) |
+| `farsi-kit/banking` | [کارت، شبا و قبض](/banking) |
+| `farsi-kit/identity` | [کد ملی و شناسهٔ ملی](/identity) |
+| `farsi-kit/time` | [تاریخ و زمان](/time) |
+| `farsi-kit/geography` | [استان‌ها](/geography) |
+| `farsi-kit/vehicle` | [پلاک خودرو](/vehicle) |
+
 ## تایپ‌ها
 
-این چهار تایپ از ریشه و از مسیر عمومی بخش خودشان در دسترس‌اند. با `import type` چیزی به جاوااسکریپت زمان اجرا اضافه نمی‌شود.
+تایپ گزینه‌ها و خروجی توابع از ریشه و از مسیر عمومی بخش خودشان در دسترس‌اند. چند نمونه را در زیر می‌بینید. با `import type` چیزی به جاوااسکریپت زمان اجرا اضافه نمی‌شود.
 
 ```ts
 import type { DigitsConverter } from 'farsi-kit/digits';
-import type { NumberToWordsOptions } from 'farsi-kit/numbers';
+import type { NumberToWordsOptions, WordsToNumberOptions } from 'farsi-kit/numbers';
 import type { OperatorModel } from 'farsi-kit/phone';
-import type { CardBank } from 'farsi-kit/banking';
+import type { BillResult, CardBank, ExtractCardNumberOptions } from 'farsi-kit/banking';
+import type { SlugifyOptions, TextAnalysisResult } from 'farsi-kit/text';
+import type { PlateResult } from 'farsi-kit/vehicle';
 ```
 
 ## حذف کد استفاده‌نشده
 
-برای استفاده از یک تابع، نام آن را هنگام ایمپورت مشخص کنید. در هر دو روش زیر Vite می‌تواند بقیهٔ توابع را از خروجی حذف کند. کنار ایمپورت به کامنت خاصی نیاز ندارید.
+برای استفاده از یک تابع، نام آن را هنگام ایمپورت مشخص کنید. در هر دو روش زیر باندلرهایی مثل Vite، webpack و esbuild می‌توانند بقیهٔ توابع را از خروجی حذف کند. کنار ایمپورت به کامنت خاصی نیاز ندارید.
 
 ```ts
 import { digitsEnToFa } from 'farsi-kit';
@@ -71,4 +87,4 @@ import { digitsEnToFa } from 'farsi-kit/digits';
 
 اگر تمام خروجی‌ها را داخل یک شیء نگه دارید و با نامی که در زمان اجرا مشخص می‌شود به آن دسترسی بگیرید، ممکن است همهٔ توابع در باندل بمانند.
 
-در خود کتابخانه، `pnpm test:bundle` یک مصرف‌کنندهٔ کوچک می‌سازد و برای هر تابع، خروجی ایمپورت از ریشه را با خروجی ایمپورت از بخش خودش مقایسه می‌کند. اندازهٔ نهایی برنامهٔ شما به تنظیمات بیلد و نحوهٔ استفاده از خروجی‌ها بستگی دارد.
+در خود کتابخانه، `pnpm test:bundle` یک مصرف‌کنندهٔ کوچک می‌سازد و برای هر تابع، خروجی ایمپورت از ریشه را با خروجی ایمپورت از بخش خودش مقایسه می‌کند. همین بررسی مطمئن می‌شود جدول‌های بزرگ، مثل مرز استان‌ها، فقط با تابع خودشان وارد باندل شوند. اندازهٔ نهایی برنامهٔ شما به تنظیمات بیلد و نحوهٔ استفاده از خروجی‌ها بستگی دارد.
