@@ -14,6 +14,7 @@
   --font-sans: Estedad, Tahoma, sans-serif;
   --font-mono: ui-monospace, "SFMono-Regular", Consolas, Estedad, monospace;
 }
+
 :root {
   color-scheme: light;
   --color-fd-primary: #18181b;
