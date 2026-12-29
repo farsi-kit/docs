@@ -26,7 +26,7 @@ test('the setup guide covers the published package and every public import path'
   for (const [path, entry] of Object.entries(pkg.exports)) {
     if (!entry.import) continue;
     const name = pkg.name + path.slice(1);
-    assert(guide.includes('`' + name + '`'), name);
+    assert(guide.includes(`\`${name}\``), name);
   }
 });
 

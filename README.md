@@ -36,19 +36,20 @@ dependency changes, then run `pnpm check` and `pnpm build` before committing.
 - Run `pnpm build` for the production build and `pnpm start` for a local preview.
   Set `SITE_URL` to the canonical production origin before deployment to enable the sitemap.
 
-## Vercel
+## Deployment
 
-The [production site](https://farsi-kit-docs.vercel.app/) uses Vercel Drop. To update the
-existing project, build locally and upload only `dist/public`
-from the project dashboard. Pushing this repository alone does not deploy the site.
+Vercel builds `main` from this repository and serves the [production site](https://farsi-kit-docs.vercel.app/).
+After a push, check both **Check docs** and **Vercel** on the commit. Verify the
+[installation guide](https://farsi-kit-docs.vercel.app/setup) and
+[plain-text documentation](https://farsi-kit-docs.vercel.app/llms-full.txt) on the production domain.
+
+To reproduce the static build locally with Node.js 24 and pnpm 11.18.0, run
 
 ```sh
+pnpm install --frozen-lockfile
 pnpm check
 SITE_URL=https://farsi-kit-docs.vercel.app pnpm build
 ```
-
-For a Git-based deployment, import the docs repository with Node.js 24.
-The install command uses the frozen lockfile. No other repository is required.
 
 Vercel serves the static files from `dist/public`. The build unsets `VERCEL` to skip Waku’s
 serverless adapter. The canonical origin comes from `SITE_URL` or `VERCEL_PROJECT_PRODUCTION_URL`.
