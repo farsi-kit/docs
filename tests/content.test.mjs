@@ -15,6 +15,21 @@ test('every public value is documented', () => {
   assert.deepEqual(missing, []);
 });
 
+test('the setup guide covers the published package and every public import path', () => {
+  const guide = readFileSync('content/setup.mdx', 'utf8');
+  const pkg = JSON.parse(readFileSync('node_modules/farsi-kit/package.json', 'utf8'));
+  const docs = JSON.parse(readFileSync('package.json', 'utf8'));
+  assert.equal(docs.dependencies[pkg.name], pkg.version);
+  assert(guide.includes(`https://www.npmjs.com/package/${pkg.name}`));
+  assert(guide.includes(`npm install ${pkg.name}`));
+  assert(guide.includes(`pnpm add ${pkg.name}`));
+  for (const [path, entry] of Object.entries(pkg.exports)) {
+    if (!entry.import) continue;
+    const name = pkg.name + path.slice(1);
+    assert(guide.includes('`' + name + '`'), name);
+  }
+});
+
 test('every page is in the navigation', () => {
   const { pages: names } = JSON.parse(readFileSync('content/meta.json', 'utf8'));
   for (const { path } of pages) assert(names.includes(path.slice('content/'.length, -4)), path);

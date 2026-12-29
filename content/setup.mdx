@@ -1,27 +1,27 @@
 ---
 title: راه‌اندازی و ایمپورت
-description: نسخهٔ محلی را امتحان کنید و مسیر مناسب برای ایمپورت را انتخاب کنید.
+description: فارسی‌کیت را از npm نصب کنید و با مسیرهای عمومی پکیج و تایپ‌های TypeScript آشنا شوید.
 ---
 
-## نصب محلی
+## نصب از npm
 
-این نسخه هنوز در npm منتشر نشده. در پوشهٔ `javascript` با Node.js 24 و pnpm دستورهای زیر را اجرا کنید.
+در پوشهٔ پروژه‌تان [پکیج farsi-kit](https://www.npmjs.com/package/farsi-kit) را با یکی از دو دستور زیر نصب کنید. فایل‌های جاوااسکریپت و تایپ‌های TypeScript داخل پکیج هستند و نیازی به بیلد جداگانه ندارید.
+
+با npm
 
 ```sh
-pnpm install --frozen-lockfile
-pnpm build
-pnpm pack
+npm install farsi-kit
 ```
 
-اگر پروژهٔ آزمایشی و پوشهٔ `javascript` کنار هم هستند، در پروژهٔ آزمایشی فایل ساخته‌شده را نصب کنید.
+یا با pnpm
 
 ```sh
-pnpm add ../javascript/farsi-kit-0.1.0.tgz
+pnpm add farsi-kit
 ```
 
 ## ایمپورت عمومی
 
-برای بیشتر برنامه‌ها ایمپورت نام‌دار از ریشه کافی است. خروجی پکیج ESM است و فایل‌های تعریف تایپ همراه آن نصب می‌شوند. `require` پشتیبانی نمی‌شود. تنها وابستگی پکیج `fastest-levenshtein` است که گزینهٔ `fuzzy` در `wordsToNumber` از آن استفاده می‌کند.
+برای بیشتر برنامه‌ها ایمپورت نام‌دار از ریشه کافی است. خروجی پکیج ESM است و باید از `import` استفاده کنید. تنها وابستگی پکیج `fastest-levenshtein` است که گزینهٔ `fuzzy` در `wordsToNumber` از آن استفاده می‌کند.
 
 ```ts
 import { digitsEnToFa, toPersianChars } from 'farsi-kit';
@@ -46,6 +46,7 @@ if (typeof result === 'string') console.log(result); // 'سوم'
 
 | مسیر | محتوا |
 | --- | --- |
+| `farsi-kit` | همهٔ توابع و تایپ‌های عمومی |
 | `farsi-kit/digits` | [ارقام](/digits) |
 | `farsi-kit/numbers` | [عددها](/numbers) |
 | `farsi-kit/text` | [متن](/text) |
@@ -71,7 +72,7 @@ import type { PlateResult } from 'farsi-kit/vehicle';
 
 ## حذف کد استفاده‌نشده
 
-برای استفاده از یک تابع، نام آن را هنگام ایمپورت مشخص کنید. در هر دو روش زیر باندلرهایی مثل Vite، webpack و esbuild می‌توانند بقیهٔ توابع را از خروجی حذف کند. کنار ایمپورت به کامنت خاصی نیاز ندارید.
+برای استفاده از یک تابع، نام آن را هنگام ایمپورت مشخص کنید. در هر دو روش زیر باندلرهایی مثل Vite، webpack و esbuild می‌توانند بقیهٔ توابع را از خروجی حذف کنند. کنار ایمپورت به کامنت خاصی نیاز ندارید.
 
 ```ts
 import { digitsEnToFa } from 'farsi-kit';

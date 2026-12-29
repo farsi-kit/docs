@@ -2,3 +2,4 @@ allowBuilds:
   lefthook: false
 minimumReleaseAgeExclude:
   - vite@8.4.6
+  - farsi-kit@0.9.0
