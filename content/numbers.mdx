@@ -98,7 +98,7 @@ wordsToNumber('سلام دنیا'); // 0
 | `autoConvertDigitsToEn` | تبدیل رقم فارسی و عربی پیش از پردازش |
 | `autoConvertArabicCharsToPersian` | تبدیل ي و ك پیش از پردازش |
 
-خروجی عدد است. با `addCommas: true` یا رقم فارسی و عربی، خروجی رشته می‌شود و تایپ آن هم تغییر می‌کند. برای ورودی خالی، خروجی `''` است.
+اگر ورودی خالی باشد، تابع با هر تنظیمی `''` برمی‌گرداند. برای ورودی غیرخالی، خروجی پیش‌فرض عدد است. با `addCommas: true` یا انتخاب رقم‌های فارسی و عربی، خروجی رشته می‌شود.
 
 ```ts
 import { wordsToNumber } from 'farsi-kit/numbers';
@@ -109,6 +109,40 @@ wordsToNumber('بيست', { autoConvertArabicCharsToPersian: true }); // 20
 ```
 
 گزینهٔ `fuzzy` هر کلمه‌ای را به نزدیک‌ترین کلمهٔ عددی تغییر می‌دهد. آن را فقط برای ورودی‌ای فعال کنید که می‌دانید عدد است.
+
+### ورودی فرم را چطور به عدد تبدیل کنم؟
+
+وقتی کاربر فیلد را پاک می‌کند، خروجی `''` است. اگر «صفر» بنویسد، خروجی عدد `0` است. فاصلهٔ اضافه در ابتدا، انتها یا بین کلمه‌ها هم ممکن است به `NaN` منجر شود. در مثال زیر بین «دو» و «هزار» در خط آخر دو فاصله هست.
+
+```ts
+import { wordsToNumber } from 'farsi-kit/numbers';
+
+wordsToNumber(''); // ''
+wordsToNumber('صفر'); // 0
+wordsToNumber('دو هزار'); // 2000
+wordsToNumber('دو  هزار'); // NaN
+```
+
+برای ورودی فرم از نوع `string`، تایپ خروجی پیش‌فرض `number | ''` است. پیش از صدا زدن `toFixed` فاصله‌ها را یکدست کنید و مطمئن شوید نتیجه عددی متناهی است. شرط `if (!value)` صفر را هم حذف می‌کند.
+
+```ts
+import { wordsToNumber } from 'farsi-kit/numbers';
+
+function formatAmount(input: string) {
+  const words = input.trim().replace(/\s+/g, ' ');
+  const value = wordsToNumber(words);
+  if (value === '' || !Number.isFinite(value)) return '';
+  return value.toFixed(2);
+}
+
+formatAmount(''); // ''
+formatAmount('صفر'); // '0.00'
+formatAmount('  دو  هزار '); // '2000.00'
+```
+
+این مثال برای نمایش مبلغ است. چون تابع کلمه‌های ناشناخته را نادیده می‌گیرد، خروجی صفر به‌تنهایی معتبر بودن ورودی را ثابت نمی‌کند.
+
+اگر تنظیمات را از یک متغیر با تایپ `WordsToNumberOptions` بگیرید، نوع خروجی `string | number` است. در این حالت قبل از استفاده از متدهای عددی، نوع مقدار را با `typeof value === 'number'` بررسی کنید.
 
 ## moneyWordsToNumber
 

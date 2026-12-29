@@ -47,6 +47,24 @@ test('copied calls escape text and reflect options', () => {
   assert.equal(evaluateExample('bankTitle', '62198618', true).value, 'بلوبانک');
   assert.equal(evaluateExample('numberToWords', '1.5').thrown, false);
 });
+test('number words keep empty input, zero and NaN distinct', () => {
+  for (const [input, type, text] of [
+    ['', 'string', '""'],
+    ['صفر', 'number', '0'],
+    ['دو هزار', 'number', '2000'],
+    ['دو  هزار', 'number', 'NaN'],
+  ]) {
+    const result = evaluateExample('wordsToNumber', input);
+    assert.equal(result.thrown, false);
+    assert.deepEqual(formatValue(result.value), { type, text });
+  }
+});
+test('the company ID demo preserves the full input even when the validator ignores its suffix', () => {
+  const input = '10380284790abc';
+  const result = evaluateExample('verifyIranianLegalId', input);
+  assert.equal(result.code, 'verifyIranianLegalId("10380284790abc")');
+  assert.equal(result.value, true);
+});
 test('bank identification formats the actual object as JSON and links to a local logo', () => {
   for (const [prefix, id] of [
     ['621986', 'saman'],

@@ -34,14 +34,31 @@ verifyIranianNationalId('7400076205', { checkPrefix: true }); // false
 
 ## verifyIranianLegalId
 
-شناسهٔ ۱۱ رقمی شرکت را بررسی می‌کند. ورودی خالی `undefined` می‌دهد.
+رقم کنترل شناسهٔ ملی شرکت را بررسی می‌کند. ورودی خالی `undefined` می‌دهد. تابع فقط ۱۱ نویسهٔ اول را می‌خواند و هر چه بعد از آن‌ها باشد نادیده می‌گیرد.
 
 ```ts
 import { verifyIranianLegalId } from 'farsi-kit/identity';
 
 verifyIranianLegalId('10380284790'); // true
+verifyIranianLegalId('10380284790abc'); // true
 verifyIranianLegalId('10380284792'); // false
 verifyIranianLegalId(''); // undefined
+```
+
+در فرم، ابتدا بررسی کنید که کل ورودی دقیقاً ۱۱ رقم باشد. در این نمونه رقم‌های فارسی و عربی را هم به لاتین تبدیل می‌کنیم.
+
+```ts
+import { autoConvertDigitsToEN } from 'farsi-kit/digits';
+import { verifyIranianLegalId } from 'farsi-kit/identity';
+
+function isCompanyId(input: string) {
+  const id = autoConvertDigitsToEN(input);
+  return /^\d{11}$/.test(id) && verifyIranianLegalId(id) === true;
+}
+
+isCompanyId('۱۰۳۸۰۲۸۴۷۹۰'); // true
+isCompanyId('10380284790abc'); // false
+isCompanyId('103802847900'); // false
 ```
 
 ## getPlaceByIranNationalId

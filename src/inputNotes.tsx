@@ -121,7 +121,8 @@ export const inputNotes: Record<Demo, ReactNode> = {
   removeCommas: onlyText,
   wordsToNumber: (
     <>
-      کلمهٔ ناشناخته نادیده گرفته می‌شود. برای {missing} خروجی رشتهٔ خالی است. {containers} باعث پرتاب{' '}
+      برای ورودی خالی و {missing} خروجی رشتهٔ خالی است. کلمه‌های ناشناخته نادیده گرفته می‌شوند. فاصلهٔ
+      اضافه ممکن است بدون پرتاب خطا به <code>NaN</code> منجر شود. {containers} باعث پرتاب{' '}
       <code>TypeError</code> می‌شوند.
     </>
   ),
@@ -163,7 +164,12 @@ export const inputNotes: Record<Demo, ReactNode> = {
     </>
   ),
   verifyIranianNationalId: falsy,
-  verifyIranianLegalId: optional,
+  verifyIranianLegalId: (
+    <>
+      تابع فقط ۱۱ نویسهٔ اول را می‌خواند. در فرم، طول و رقمی بودن کل ورودی را هم بررسی کنید.{' '}
+      {optional}
+    </>
+  ),
   getPlaceByIranNationalId: lookup,
   timeAgo: (
     <>
